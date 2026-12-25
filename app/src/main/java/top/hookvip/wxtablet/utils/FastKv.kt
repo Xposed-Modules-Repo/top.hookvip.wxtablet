@@ -1,81 +1,60 @@
+@file:OptIn(org.luckypray.dexkit.annotations.DexKitExperimentalApi::class)
+
 package top.hookvip.wxtablet.utils
 
+import com.highcapable.yukihookapi.hook.log.YLog
 import io.fastkv.FastKV
 import io.fastkv.interfaces.FastCipher
+import org.json.JSONArray
+import org.luckypray.dexkit.DexKitCacheBridge
 
-class FastKv @JvmOverloads constructor(
-    id: String = "WeChatTablet",
-    password: String = globalPassword
-) {
+internal class FastKv(id: String, storePath: String) : DexKitCacheBridge.Cache {
+    private companion object {
+        const val PASSWORD = "8x9IDjjFd3UOawiT"
+    }
+
     private val kv by lazy {
-        FastKV.Builder(storePath, id).cipher(Cipher(password, password)).build()
+        FastKV.Builder(storePath, id).cipher(Cipher()).build()
     }
 
-    init {
-        if (storePath.isEmpty()) {
-            throw RuntimeException("storePath is empty(FastKv.initialize(String path)初始化")
-        }
+    override fun getString(key: String, default: String?) = access(default) {
+        getString(key, default)
     }
 
-    companion object {
-        private var storePath = ""
+    override fun putString(key: String, value: String) = write { putString(key, value) }
 
-        private var globalPassword = "|aesKey&&aesIv|"
-
-        /**
-         * 初始化 传入文件夹路径
-         */
-        @JvmStatic
-        fun initialize(path: String) {
-            storePath = path
-        }
-
-        @JvmStatic
-        fun setGlobalPassword(password: String) {
-            globalPassword = password
-        }
+    override fun getStringList(key: String, default: List<String>?) = access(default) {
+        val json = JSONArray(getString(key, null) ?: return@access default)
+        List(json.length()) { json.getString(it) }
     }
 
-    fun getStringPut(key: String, def: () -> String?): String? {
-        if (kv.contains(key)) {
-            return kv.getString(key)
-        }
-        val value = def()
-        if (value != null) {
-            kv.putString(key, value)
-        }
-        return value
+    override fun putStringList(key: String, value: List<String>) = write {
+        putString(key, JSONArray(value).toString())
     }
 
+    override fun remove(key: String) = write { remove(key) }
+    override fun getAllKeys() = access(emptySet<String>()) { all.keys }
+    override fun clearAll() = write { clear() }
 
-    /**
-     * fast kv的加密实现接口
-     */
-    private class Cipher(key: String, iv: String) : FastCipher {
-        private var helper = AesHelper(key, iv)
+    private inline fun write(block: FastKV.() -> Unit) = access(Unit, block)
 
-        override fun encrypt(src: ByteArray): ByteArray {
-            return helper.encrypt(src)
-        }
+    // 缓存不可用时仍允许 DexKit 查询并使用本次结果。
+    private inline fun <T> access(default: T, block: FastKV.() -> T): T = try {
+        kv.block()
+    } catch (e: Exception) {
+        YLog.warn("Failed to access DexKit cache", e)
+        default
+    }
 
-        override fun decrypt(dst: ByteArray): ByteArray {
-            return helper.decrypt(dst)
-        }
+    private class Cipher : FastCipher {
+        private val aes = AesHelper(PASSWORD, PASSWORD)
 
-        override fun encrypt(src: Int): Int {
-            return src
-        }
+        override fun encrypt(src: ByteArray) = aes.encrypt(src)
+        override fun decrypt(dst: ByteArray) = aes.decrypt(dst)
 
-        override fun encrypt(src: Long): Long {
-            return src
-        }
-
-        override fun decrypt(dst: Int): Int {
-            return dst
-        }
-
-        override fun decrypt(dst: Long): Long {
-            return dst
-        }
+        override fun encrypt(src: Int) = src
+        override fun encrypt(src: Long) = src
+        override fun decrypt(dst: Int) = dst
+        override fun decrypt(dst: Long) = dst
     }
 }

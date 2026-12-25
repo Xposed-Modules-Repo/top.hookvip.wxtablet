@@ -1,24 +1,19 @@
 package top.hookvip.wxtablet.data
 
-import kotlin.properties.Delegates
+import com.highcapable.yukihookapi.hook.factory.field
+import com.highcapable.yukihookapi.hook.factory.toClass
 
-object HostInfo {
-    var modulePath by Delegates.notNull<String>()
-    var appPackageName by Delegates.notNull<String>()
-    var appClassLoader by Delegates.notNull<ClassLoader>()
-    var appFilePath by Delegates.notNull<String>()
-    var isPlay by Delegates.notNull<Boolean>()
-    var verName by Delegates.notNull<String>()
-    var verCode by Delegates.notNull<Int>()
-    var clientVer by Delegates.notNull<String>()
+internal class HostInfo(dataDir: String,val loader: ClassLoader) {
+    val cacheDir = "$dataDir/files/WeChatTablet/"
+    val version: String
 
-    fun toVerStr(): String {
-        return buildString {
-            if (isPlay) append("Play")
-            append(verName)
-            append("($verCode)")
-            append("_")
-            append(clientVer)
-        }
+    init {
+        val config = "com.tencent.mm.boot.BuildConfig".toClass(loader)
+        val isPlay = config.field { name = "BUILD_TAG" }.get().string().contains("_GP_")
+        val versionName = config.field { name = "VERSION_NAME" }.get().string()
+        val versionCode = config.field { name = "VERSION_CODE" }.get().int()
+        val clientVersion = config.field { name = "CLIENT_VERSION_ARM64" }.get().string()
+        val prefix = if (isPlay) "Play" else ""
+        version = "$prefix$versionName($versionCode)_$clientVersion"
     }
 }
