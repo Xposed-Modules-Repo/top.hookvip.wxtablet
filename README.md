@@ -63,3 +63,7 @@
 | YukiHookAPI | [YukiHookAPI](https://github.com/HighCapable/YukiHookAPI) |
 | DexKit      | [DexKit](https://github.com/LuckyPray/DexKit)             |
 | FastKV      | [FastKV](https://github.com/BillyWei01/FastKV)            |
+
+## 许可证
+
+WeChatTablet 采用 [MIT 许可证](LICENSE)。

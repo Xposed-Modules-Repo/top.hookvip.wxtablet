@@ -63,3 +63,7 @@ The debug APK is written to `app/build/outputs/apk/debug/WeChatTablet-<version>-
 | YukiHookAPI | [YukiHookAPI](https://github.com/HighCapable/YukiHookAPI) |
 | DexKit      | [DexKit](https://github.com/LuckyPray/DexKit)             |
 | FastKV      | [FastKV](https://github.com/BillyWei01/FastKV)            |
+
+## License
+
+WeChatTablet is licensed under the [MIT License](LICENSE).
