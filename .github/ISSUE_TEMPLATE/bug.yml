@@ -1,0 +1,57 @@
+name: 兼容性与故障报告 / Bug report
+description: 报告登录选项、界面或版本兼容问题。Report unexpected behavior on a specific WeChat build.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有问题。请删除截图和日志中的账号、聊天内容、设备标识、登录二维码和令牌。
+        Search existing issues and remove personal details, chat content, device IDs, login QR codes and tokens before posting.
+  - type: input
+    id: wechat
+    attributes:
+      label: 微信版本 / WeChat version
+      placeholder: "8.0.81"
+    validations:
+      required: true
+  - type: dropdown
+    id: distribution
+    attributes:
+      label: 安装渠道 / Distribution
+      options:
+        - 国内版 / Chinese build
+        - Google Play
+        - 其他或未知 / Other or unknown
+    validations:
+      required: true
+  - type: input
+    id: module
+    attributes:
+      label: WeChatTablet 版本 / Module version
+      placeholder: "1.0.5"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Android 版本、框架及版本 / Android and framework versions
+      description: 请提供系统版本、框架名称和版本号。Include the Android version, framework name and version.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 若升级后出现问题，请注明上一个可用版本。For regressions, include the last working version.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际表现 / Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志片段（可选） / Relevant redacted log lines (optional)
+      render: text

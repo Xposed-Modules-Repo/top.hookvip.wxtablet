@@ -1,0 +1,17 @@
+name: 功能建议 / Feature request
+description: 描述使用场景和希望改进的地方。Suggest an improvement to WeChatTablet.
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: 使用场景 / Use case
+      description: 当前操作遇到什么困难？What are you trying to do and where do you get stuck?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的变化 / Proposed behavior
+      description: 如果仅涉及特定版本或渠道，请一并注明。Mention any relevant WeChat versions or distributions.
+    validations:
+      required: true
